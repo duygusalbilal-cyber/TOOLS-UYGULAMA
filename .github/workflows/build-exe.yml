@@ -41,7 +41,7 @@ jobs:
           name: PUBG-TikTok-Studio
           path: dist/
 
-      - name: "latest" surumunu yayinla
+      - name: Latest surumunu yayinla
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
