@@ -82,7 +82,11 @@ $GameLoopEngineNames = @("GLABoxHeadless","AndroidEmulatorEn","AndroidEmulatorEx
 # GameLoop'a ait tüm işlemler (kapatılmayacak)
 $GameLoopAllNames    = $GameLoopEngineNames + @("AppMarket","GameLoop","QMEmulatorService","TBSWebRenderer","syzs_dl_svr")
 # TikTok LIVE Studio işlem adları
-$TikTokNames         = @("TikTok LIVE Studio","TikTokLIVEStudio","TikTok Live Studio","TikTokLiveStudio")
+$TikTokNames         = @("TikTok LIVE Studio","TikTok LIVE Studio Launcher","TikTokLIVEStudio","TikTokLiveStudio")
+# PUBG oyun penceresi işlemleri (yalnızca oyun açıkken çalışır)
+$PubgWindowNames     = @("AndroidEmulatorEn","AndroidEmulatorEx","AndroidEmulator","aow_exe")
+# PUBG Mobile paket adı (Türkiye / Global sürüm)
+$PubgPackage         = "com.tencent.ig"
 
 # Kapatılacak FPS düşmanları (tarayıcılar, bulut, asistan, diğer emülatörler)
 $KillList = @(
@@ -278,7 +282,7 @@ function Test-Protected([System.Diagnostics.Process]$p) {
     $n = $p.ProcessName
     if ($GameLoopAllNames -contains $n) { return $true }
     if ($TikTokNames -contains $n) { return $true }
-    if ($n -like "*TikTok*") { return $true }
+    if ($n -like "TikTok LIVE Studio*") { return $true }
     if ($n -like "AndroidEmulator*") { return $true }
     try {
         $path = $p.Path
@@ -287,8 +291,18 @@ function Test-Protected([System.Diagnostics.Process]$p) {
     return $false
 }
 
+function Test-TikTokStudio([System.Diagnostics.Process]$p) {
+    if ($TikTokNames -contains $p.ProcessName) { return $true }
+    if ($p.ProcessName -like "TikTok LIVE Studio*") { return $true }
+    try { if ($p.Path -and $p.Path -like "*TikTok LIVE Studio*") { return $true } } catch {}
+    return $false
+}
 function Get-TikTokProcesses {
-    Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like "*TikTok*" }
+    Get-Process -ErrorAction SilentlyContinue | Where-Object { Test-TikTokStudio $_ }
+}
+function Get-TikTokMainProcesses {
+    # Asıl uygulama: "TikTok LIVE Studio.exe" (yardımcı işlemler hariç)
+    Get-TikTokProcesses | Where-Object { $_.ProcessName -eq "TikTok LIVE Studio" -or $_.ProcessName -eq "TikTok LIVE Studio Launcher" }
 }
 
 # --- Kurulu uygulama yollarını bulma
@@ -318,7 +332,12 @@ function Get-InstallDirs([string]$Pattern, [string[]]$Fallbacks) {
         }
     }
     foreach ($f in $Fallbacks) { if ($f -and (Test-Path $f)) { $dirs.Add($f) } }
-    $dirs | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+    $dirs | Where-Object { $_ -and (Test-Path $_) } | ForEach-Object {
+        # Sürüm klasörünün içindeysek (ör. ...\TikTok LIVE Studio\0.95.8) bir üst klasörü de tara
+        $_
+        $parent = Split-Path $_ -Parent
+        if ($parent -and ((Split-Path $_ -Leaf) -match '^\d+(\.\d+)+$')) { $parent }
+    } | Select-Object -Unique
 }
 
 function Find-Exes([string[]]$Dirs, [string[]]$FileNames) {
@@ -343,7 +362,7 @@ function Get-GameLoopDirs {
     )
 }
 function Get-TikTokDirs {
-    Get-InstallDirs "*TikTok LIVE Studio*" @(
+    Get-InstallDirs "TikTok LIVE Studio*" @(
         (Join-Path $pf "TikTok LIVE Studio"), (Join-Path $pf86 "TikTok LIVE Studio"),
         (Join-Path $lap "Programs\TikTok LIVE Studio"), (Join-Path $lap "TikTok LIVE Studio")
     )
@@ -378,7 +397,7 @@ function Apply-Priorities([switch]$Quiet) {
     foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) {
         $target = $null
         if ($GameLoopEngineNames -contains $p.ProcessName) { $target = [System.Diagnostics.ProcessPriorityClass]::High }
-        elseif ($p.ProcessName -like "*TikTok*") { $target = [System.Diagnostics.ProcessPriorityClass]::AboveNormal }
+        elseif (Test-TikTokStudio $p) { $target = [System.Diagnostics.ProcessPriorityClass]::AboveNormal }
         if ($null -eq $target) { continue }
         try {
             if ($p.PriorityClass -ne $target) {
@@ -552,13 +571,12 @@ function Step3 {
 # ------------------------------------------------------------------
 # ADIM 4 - GPU Tam Güç Zorlayıcı
 # ------------------------------------------------------------------
-function Step4 {
-    Write-Log "ADIM 4: GPU (Ekran Kartı) Tam Güç Zorlayıcı" "head"
+function Step4Gpu([switch]$Quiet) {
     $exes = New-Object System.Collections.Generic.List[string]
 
     # Çalışan işlemlerden yollar
     foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) {
-        if (($GameLoopEngineNames -contains $p.ProcessName) -or ($p.ProcessName -like "*TikTok*") -or ($p.ProcessName -eq "AppMarket")) {
+        if (($GameLoopEngineNames -contains $p.ProcessName) -or (Test-TikTokStudio $p) -or ($p.ProcessName -eq "AppMarket")) {
             try { if ($p.Path) { $exes.Add($p.Path) } } catch {}
         }
     }
@@ -569,17 +587,25 @@ function Step4 {
 
     $exes = $exes | Select-Object -Unique
     if (-not $exes) {
-        Write-Log "GameLoop / TikTok LIVE Studio dosyası bulunamadı. Kurulu olduklarından emin olun." "warn"
+        if (-not $Quiet) { Write-Log "GameLoop / TikTok LIVE Studio dosyası bulunamadı. Kurulu olduklarından emin olun." "warn" }
     } else {
         if (-not (Test-Path $GpuKey)) { New-Item -Path $GpuKey -Force | Out-Null }
         foreach ($e in $exes) {
-            if (-not $script:Backup.Gpu.ContainsKey($e)) {
-                $script:Backup.Gpu[$e] = Get-RegValue $GpuKey $e
-            }
-            New-ItemProperty -Path $GpuKey -Name $e -Value "GpuPreference=2;" -PropertyType String -Force | Out-Null
-            Write-Log ("Yüksek Performanslı GPU: {0}" -f $e) "ok"
+            $isNew = -not $script:Backup.Gpu.ContainsKey($e)
+            if ($isNew) { $script:Backup.Gpu[$e] = Get-RegValue $GpuKey $e }
+            if ((Get-RegValue $GpuKey $e) -ne "GpuPreference=2;") {
+                New-ItemProperty -Path $GpuKey -Name $e -Value "GpuPreference=2;" -PropertyType String -Force | Out-Null
+                Write-Log ("Yüksek Performanslı GPU: {0}" -f $e) "ok"
+            } elseif (-not $Quiet) { Write-Log ("Yüksek Performanslı GPU (zaten): {0}" -f $e) "info" }
         }
+        Save-Backup
     }
+    return $true
+}
+
+function Step4 {
+    Write-Log "ADIM 4: GPU (Ekran Kartı) Tam Güç Zorlayıcı" "head"
+    [void](Step4Gpu)
 
     # Oyun Modu
     $gb = "HKCU:\Software\Microsoft\GameBar"
@@ -607,16 +633,37 @@ function Step4 {
 # ------------------------------------------------------------------
 # ADIM 5 - Sadece TikTok LIVE Studio ve GameLoop Başlatıcı
 # ------------------------------------------------------------------
-function Start-AsUser([string]$Path, [string]$Arguments) {
-    # .lnk / argümansız exe: explorer üzerinden normal kullanıcı olarak açılır
-    if ([string]::IsNullOrEmpty($Arguments)) { Start-Process -FilePath "explorer.exe" -ArgumentList "`"$Path`"" }
-    else { Start-Process -FilePath $Path -ArgumentList $Arguments -WorkingDirectory (Split-Path $Path -Parent) }
+function Start-App([string]$Path, [string]$Arguments) {
+    $wd = Split-Path $Path -Parent
+    if ([string]::IsNullOrEmpty($Arguments)) { Start-Process -FilePath $Path -WorkingDirectory $wd -ErrorAction Stop }
+    else { Start-Process -FilePath $Path -ArgumentList $Arguments -WorkingDirectory $wd -ErrorAction Stop }
+}
+
+function Get-AppMarketPath {
+    $p = Get-Process -Name "AppMarket" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($p) { try { if ($p.Path) { return $p.Path } } catch {} }
+    $cands = @(
+        (Join-Path $pf "TxGameAssistant\AppMarket\AppMarket.exe"),
+        (Join-Path $pf86 "TxGameAssistant\AppMarket\AppMarket.exe"),
+        "C:\TxGameAssistant\AppMarket\AppMarket.exe"
+    )
+    foreach ($c in $cands) { if ($c -and (Test-Path $c)) { return $c } }
+    return (Find-Exes (Get-GameLoopDirs) @("AppMarket.exe") | Select-Object -First 1)
+}
+
+function Find-TikTokExe {
+    $dirs = Get-TikTokDirs
+    # Önce Launcher (her zaman en güncel sürümü açar), sonra asıl exe - en yeni sürüm klasörü
+    $l = Find-Exes $dirs @("TikTok LIVE Studio Launcher.exe") | Select-Object -First 1
+    if ($l) { return $l }
+    $e = Find-Exes $dirs @("TikTok LIVE Studio.exe") | Sort-Object { (Get-Item $_).LastWriteTime } -Descending | Select-Object -First 1
+    return $e
 }
 
 function Minimize-TikTok([int]$TimeoutSec) {
     $end = (Get-Date).AddSeconds($TimeoutSec)
     while ((Get-Date) -lt $end) {
-        $w = Get-TikTokProcesses | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }
+        $w = Get-TikTokProcesses | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.MainWindowTitle }
         if ($w) {
             foreach ($p in $w) { [void][YayinKilidi.Native]::ShowWindowAsync($p.MainWindowHandle, 6) }  # 6 = SW_MINIMIZE
             Write-Log "TikTok LIVE Studio penceresi simge durumuna küçültüldü (yayın arka planda devam eder)." "ok"
@@ -630,40 +677,59 @@ function Minimize-TikTok([int]$TimeoutSec) {
 function Step5 {
     Write-Log "ADIM 5: Sadece TikTok LIVE Studio ve GameLoop Başlatıcı" "head"
 
-    # --- GameLoop
-    $glRunning = Get-Process -Name ($GameLoopAllNames) -ErrorAction SilentlyContinue
-    if ($glRunning) {
-        Write-Log "GameLoop zaten açık." "info"
+    # --- GameLoop + PUBG Mobile
+    $engine = Get-Process -Name $PubgWindowNames -ErrorAction SilentlyContinue
+    if ($engine) {
+        Write-Log "PUBG Mobile (GameLoop motoru) zaten çalışıyor." "info"
     } else {
-        $lnk = Find-Shortcut @("*PUBG*","*GameLoop*") @("*AppMarket*","*TxGameAssistant*","*GameLoop*")
+        $started = $false
+        # 1. Tercih: GameLoop'un kendi PUBG kısayolu
+        $lnk = Find-Shortcut @("*PUBG*") @("*AppMarket*","*TxGameAssistant*")
         if ($lnk) {
-            Start-AsUser $lnk ""
-            Write-Log ("GameLoop başlatıldı (kısayol: {0})" -f (Split-Path $lnk -Leaf)) "ok"
-        } else {
-            $am = Find-Exes (Get-GameLoopDirs) @("AppMarket.exe") | Select-Object -First 1
+            try { Start-App $lnk ""; $started = $true; Write-Log ("PUBG Mobile başlatılıyor (kısayol: {0})" -f (Split-Path $lnk -Leaf)) "ok" }
+            catch { Write-Log ("Kısayol açılamadı: {0}" -f $_.Exception.Message) "warn" }
+        }
+        # 2. Tercih: AppMarket.exe -startpkg (GameLoop açıksa da çalışır)
+        if (-not $started) {
+            $am = Get-AppMarketPath
             if ($am) {
-                Start-AsUser $am "-startpkg com.tencent.ig -from DesktopLink"
-                Write-Log ("GameLoop başlatıldı: {0}" -f $am) "ok"
-            } else { Write-Log "GameLoop kurulumu bulunamadı." "err" }
+                try {
+                    Start-App $am ("-startpkg {0} -from DesktopLink" -f $PubgPackage)
+                    $started = $true
+                    Write-Log "PUBG Mobile doğrudan başlatılıyor (GameLoop → PUBG MOBILE)." "ok"
+                } catch { Write-Log ("GameLoop başlatılamadı: {0}" -f $_.Exception.Message) "err" }
+            } else { Write-Log "GameLoop kurulumu (AppMarket.exe) bulunamadı." "err" }
         }
     }
 
     # --- TikTok LIVE Studio
-    if (Get-TikTokProcesses) {
+    if (Get-TikTokMainProcesses) {
         Write-Log "TikTok LIVE Studio zaten açık." "info"
     } else {
-        $lnk = Find-Shortcut @("*TikTok LIVE Studio*","*TikTok Live*") @("*TikTok*")
-        $exe = $null
-        if (-not $lnk) { $exe = Find-Exes (Get-TikTokDirs) @("TikTok LIVE Studio.exe","TikTokLIVEStudio.exe") | Select-Object -First 1 }
-        if ($lnk) { Start-AsUser $lnk ""; Write-Log "TikTok LIVE Studio başlatıldı." "ok" }
-        elseif ($exe) { Start-AsUser $exe ""; Write-Log ("TikTok LIVE Studio başlatıldı: {0}" -f $exe) "ok" }
-        else { Write-Log "TikTok LIVE Studio kurulumu bulunamadı." "err" }
+        $tt = Find-TikTokExe
+        if (-not $tt) { $tt = Find-Shortcut @("*TikTok LIVE Studio*","*TikTok Live*") @("*") }
+        if ($tt) {
+            try { Start-App $tt ""; Write-Log ("TikTok LIVE Studio başlatıldı: {0}" -f $tt) "ok" }
+            catch { Write-Log ("TikTok LIVE Studio açılamadı: {0}" -f $_.Exception.Message) "err" }
+        } else {
+            Write-Log "TikTok LIVE Studio bulunamadı. Kurulu değilse: https://www.tiktok.com/studio/download" "err"
+        }
     }
 
-    Write-Log "Uygulamaların açılması bekleniyor..." "info"
-    Wait-Ui 6
+    # --- PUBG motorunun açılmasını bekle (en fazla 60 sn)
+    Write-Log "PUBG Mobile motorunun açılması bekleniyor..." "info"
+    $end = (Get-Date).AddSeconds(60)
+    while ((Get-Date) -lt $end -and -not (Get-Process -Name $PubgWindowNames -ErrorAction SilentlyContinue)) { Wait-Ui 1 }
+    if (Get-Process -Name $PubgWindowNames -ErrorAction SilentlyContinue) {
+        Write-Log "PUBG Mobile motoru çalışıyor." "ok"
+    } else {
+        Write-Log "PUBG Mobile 60 sn içinde açılmadı. GameLoop'ta PUBG MOBILE → 'Aç' butonuna basın; kilit açıldığında otomatik devreye girer." "warn"
+    }
+
     Minimize-TikTok 30
     [void](Apply-Priorities)
+    # Yeni açılan exe yollarını GPU tercihine de ekle
+    try { [void](Step4Gpu -Quiet) } catch {}
 
     if ($chkLock.Checked) {
         $lockTimer.Start()
@@ -747,7 +813,7 @@ function Restore-All {
 
     # Öncelikler
     foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) {
-        if (($GameLoopEngineNames -contains $p.ProcessName) -or ($p.ProcessName -like "*TikTok*")) {
+        if (($GameLoopEngineNames -contains $p.ProcessName) -or (Test-TikTokStudio $p)) {
             try { $p.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::Normal } catch {}
         }
     }
