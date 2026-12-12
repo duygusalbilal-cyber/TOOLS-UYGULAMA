@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PUBG Mobile × TikTok LIVE Studio — 115+ FPS Yayın Kilidi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#101016; --panel:#1a1a24; --line:#2a2a38; --text:#e8e8f0; --muted:#8c8ca0;
+    --red:#fe2c55; --cyan:#25f4ee; --green:#39ff8c; --yellow:#ffcd46;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+  .brand{font-weight:800;letter-spacing:.5px;font-size:13px;color:var(--muted);text-transform:uppercase}
+  h1{font-size:30px;line-height:1.15;margin:8px 0 10px}
+  h1 .x{color:var(--red)} h1 .c{color:var(--cyan)}
+  .lead{color:var(--muted);margin:0 0 20px}
+  .rule{border:1px solid var(--line);border-left:3px solid var(--cyan);background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14px}
+  h2{font-size:18px;margin:32px 0 12px}
+  .btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border-radius:12px;
+       text-decoration:none;color:#fff;font-weight:700;margin:10px 0;border:0;font-size:16px}
+  .btn small{font-weight:500;opacity:.8;font-size:12px}
+  .btn.primary{background:var(--red)}
+  .btn.sec{background:var(--panel);border:1px solid var(--line);color:var(--text)}
+  .note{font-size:13px;color:var(--muted)}
+  ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  ol.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 56px;margin:10px 0;position:relative}
+  ol.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;
+       background:var(--cyan);color:#000;font-weight:800;display:grid;place-items:center;font-size:14px}
+  ol.steps b{display:block;margin-bottom:4px}
+  ol.steps span{color:var(--muted);font-size:14px}
+  .check{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0;cursor:pointer}
+  .check input{appearance:none;width:24px;height:24px;flex:0 0 24px;border:2px solid var(--muted);border-radius:6px;margin:0;display:grid;place-items:center}
+  .check input:checked{background:var(--green);border-color:var(--green)}
+  .check input:checked::after{content:"✓";color:#000;font-weight:900;font-size:15px}
+  .check.done span{color:var(--muted);text-decoration:line-through}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s}
+  .row{display:flex;justify-content:space-between;align-items:center}
+  .link{background:none;border:0;color:var(--cyan);font:inherit;font-size:14px;padding:0;cursor:pointer}
+  .warn{border-left-color:var(--yellow)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}
+  summary{font-weight:700;cursor:pointer}
+  details p{color:var(--muted);font-size:14px;margin:10px 0 0}
+  code{background:#0a0a0e;padding:2px 6px;border-radius:5px;font-size:13px}
+  footer{margin-top:36px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Windows 10 / 11 · Yayın Aracı</div>
+  <h1>PUBG Mobile <span class="x">×</span> <span class="c">TikTok LIVE Studio</span><br>115+ FPS Yayın Kilidi</h1>
+  <p class="lead">Tek tıkla arka planı temizler, işlemci ve ekran kartı gücünü yalnızca GameLoop ile TikTok LIVE Studio'ya ayırır.</p>
+  <div class="rule"><b>Kesin kural:</b> Ekran çözünürlüğü, DPI ölçeklendirme, F11 / tam ekran ve pencere konumlarına <b>dokunulmaz</b>.</div>
+
+  <h2>İndir</h2>
+  <a id="dl-exe" class="btn primary" href="#"><span>EXE indir <small>· çift tıkla çalışır</small></span><span>⬇</span></a>
+  <a id="dl-zip" class="btn sec" href="#"><span>ZIP paketi <small>· EXE + .ps1 + BASLAT.bat</small></span><span>⬇</span></a>
+  <a id="dl-ps1" class="btn sec" href="#"><span>Yalnızca .ps1 betiği</span><span>⬇</span></a>
+  <p class="note">Program bilgisayarda çalışır; telefondan linki kendine gönderip PC'de indirebilirsin. Açılışta Windows yönetici izni ister. SmartScreen uyarısı çıkarsa “Ek bilgi → Yine de çalıştır”.</p>
+  <button id="share" class="btn sec" type="button"><span>Linki PC'ye gönder / paylaş</span><span>↗</span></button>
+
+  <h2>Butona basınca ne olur?</h2>
+  <ol class="steps">
+    <li><b>Arka Plan FPS Düşmanlarını Temizle</b><span>Edge, Chrome, OneDrive, Copilot, MEmu gibi uygulamalar kapanır; GameLoop ve TikTok LIVE Studio korunur. Windows bellek önbelleği temizlenir.</span></li>
+    <li><b>Sanallaştırma Çakışması Kapatıcı</b><span>vmcompute durdurulup devre dışı bırakılır; Hypervisor ve Bellek Bütünlüğü kapatılır (yeniden başlatma gerekir).</span></li>
+    <li><b>CPU Öncelik ve Güç Kilidi</b><span>Yüksek Performans güç planı, işlemci %100. GameLoop motoru “Yüksek”, TikTok LIVE Studio “Normalin Üstünde” öncelik alır.</span></li>
+    <li><b>GPU Tam Güç Zorlayıcı</b><span>GameLoop ve TikTok dosyaları Windows Grafik Ayarları'nda “Yüksek Performans” GPU'ya kilitlenir. Oyun Modu açılır, Game Bar arka plan kaydı kapanır.</span></li>
+    <li><b>Sadece İkisini Başlat</b><span>GameLoop ve TikTok LIVE Studio kapalıysa açılır; TikTok penceresi simge durumuna küçültülür.</span></li>
+  </ol>
+
+  <h2>Yayın öncesi kontrol listesi</h2>
+  <div class="row"><span class="note" id="pct">0 / 0 hazır</span><button class="link" id="reset" type="button">Sıfırla</button></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div id="list"></div>
+
+  <h2>Sık sorulanlar</h2>
+  <details><summary>Nasıl geri alırım?</summary><p>Uygulamadaki <b>“Ayarları Varsayılana Döndür”</b> butonu; güç planı, vmcompute, Hypervisor, Bellek Bütünlüğü, GPU tercihleri, Oyun Modu ve öncelikleri ilk çalıştırmadan önceki haline döndürür. Sanallaştırma için yeniden başlatma gerekir.</p></details>
+  <details class="warn"><summary>Neler çalışmaz hale gelir?</summary><p>Hyper-V kapalıyken WSL2, Docker, Windows Korumalı Alanı ve Hyper-V sanal makineleri açılmaz. Bellek Bütünlüğü kapalıyken güvenlik bir miktar azalır. Yayın bitince geri almanı öneririz.</p></details>
+  <details><summary>Tarayıcı sekmelerim kaybolur mu?</summary><p>Tarayıcılar zorla kapatılır. Chrome ve Edge açılışta “Geri yükle” seçeneği sunar; yine de kaydedilmemiş işini önce kaydet.</p></details>
+  <details><summary>115+ FPS garanti mi?</summary><p>Hayır. Program sistemdeki engelleri kaldırır; ulaşılan FPS işlemciye, ekran kartına, GameLoop grafik ayarlarına ve oyunun FPS sınırına bağlıdır. GameLoop'ta “Ekran kartı ile çiz” (DirectX+/OpenGL+) ve yüksek FPS seçeneğini açmayı unutma.</p></details>
+  <details><summary>.ps1 dosyası açılmıyor</summary><p><code>BASLAT.bat</code> dosyasına çift tıkla; betiği yürütme ilkesini atlayarak başlatır ve yönetici izni ister.</p></details>
+
+  <footer>Yayın Kilidi · GitHub Pages</footer>
+</main>
+<script>
+(function(){
+  // Depo adını GitHub Pages adresinden çıkar: kullanici.github.io/DEPO/
+  var owner = location.hostname.split('.')[0] || '';
+  var repo  = location.pathname.split('/').filter(Boolean)[0] || '';
+  var base  = 'https://github.com/' + owner + '/' + repo;
+  var rel   = base + '/releases/download/latest/';
+  document.getElementById('dl-exe').href = rel + 'PUBG-TikTok-Studio.exe';
+  document.getElementById('dl-zip').href = rel + 'PUBG-TikTok-Studio.zip';
+  document.getElementById('dl-ps1').href = 'PUBG-TikTok-Studio.ps1';
+  document.getElementById('dl-ps1').setAttribute('download','PUBG-TikTok-Studio.ps1');
+
+  document.getElementById('share').addEventListener('click', function(){
+    var data = {title:'115+ FPS Yayın Kilidi', text:'PC\'de indir:', url:location.href};
+    if (navigator.share) { navigator.share(data).catch(function(){}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(location.href); this.querySelector('span').textContent = 'Link kopyalandı ✓'; }
+  });
+
+  var items = [
+    'GameLoop güncel, PUBG Mobile güncellemesi bitti',
+    'GameLoop: Ekran kartı ile çiz + yüksek FPS seçeneği açık',
+    'Kaydedilmemiş tarayıcı işleri kaydedildi',
+    'Yayın Kilidi butonuna basıldı, tüm adımlar yeşil',
+    'Gerekirse bilgisayar yeniden başlatıldı (Hyper-V)',
+    'TikTok LIVE Studio: oyun kaynağı ve mikrofon seçildi',
+    'Kablolu internet / Wi‑Fi sinyali kontrol edildi',
+    'Kulaklık ve ses seviyesi test edildi',
+    'Yayın başlığı ve kapak hazır',
+    'Yayın sonrası: “Ayarları Varsayılana Döndür”'
+  ];
+  var KEY = 'yayinKilidiChecklist';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  var list = document.getElementById('list');
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function update(){
+    var n = items.filter(function(_,i){ return state[i]; }).length;
+    document.getElementById('pct').textContent = n + ' / ' + items.length + ' hazır' + (n === items.length ? ' — yayına hazırsın!' : '');
+    document.getElementById('barfill').style.width = (n / items.length * 100) + '%';
+  }
+  items.forEach(function(t, i){
+    var l = document.createElement('label');
+    l.className = 'check' + (state[i] ? ' done' : '');
+    var c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!state[i];
+    var s = document.createElement('span'); s.textContent = t;
+    c.addEventListener('change', function(){ state[i] = c.checked; l.classList.toggle('done', c.checked); save(); update(); });
+    l.appendChild(c); l.appendChild(s); list.appendChild(l);
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    state = {}; save();
+    list.querySelectorAll('.check').forEach(function(l){ l.classList.remove('done'); l.querySelector('input').checked = false; });
+    update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+name: EXE Derle
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'PUBG-TikTok-Studio.ps1', '.github/workflows/build-exe.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sozdizimi denetimi
+        shell: powershell
+        run: |
+          $t = $null; $e = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\PUBG-TikTok-Studio.ps1", [ref]$t, [ref]$e) | Out-Null
+          if ($e) { $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          Write-Host "Sozdizimi OK"
+
+      - name: ps2exe ile EXE olustur
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module ps2exe -Scope CurrentUser -Force
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Invoke-ps2exe -inputFile ".\PUBG-TikTok-Studio.ps1" -outputFile ".\dist\PUBG-TikTok-Studio.exe" `
+            -noConsole -requireAdmin -STA `
+            -title "PUBG Mobile & TikTok LIVE Studio - 115+ FPS Yayin Kilidi" `
+            -product "Yayin Kilidi" -version "1.0.${{ github.run_number }}.0"
+          Copy-Item .\PUBG-TikTok-Studio.ps1, .\BASLAT.bat -Destination .\dist\
+          Compress-Archive -Path .\dist\* -DestinationPath .\dist\PUBG-TikTok-Studio.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PUBG-TikTok-Studio
+          path: dist/
+
+      - name: "latest" surumunu yayinla
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest dist/PUBG-TikTok-Studio.exe dist/PUBG-TikTok-Studio.zip \
+            --title "Yayın Kilidi v1.0.${{ github.run_number }}" \
+            --notes "Otomatik derleme. EXE'yi indirip çift tıklayın (yönetici izni ister)."

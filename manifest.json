@@ -1,0 +1,9 @@
+{
+  "name": "115+ FPS Yayın Kilidi",
+  "short_name": "Yayın Kilidi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101016",
+  "theme_color": "#101016",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
